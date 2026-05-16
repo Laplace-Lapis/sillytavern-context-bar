@@ -1,0 +1,48 @@
+/* Sheld flex compatibility — same pattern as TopInfoBar */
+body #sheld.flexPatch {
+    display: flex;
+    flex-direction: column;
+}
+
+body #sheld.flexPatch #chat {
+    flex-grow: 1;
+}
+
+#contextUsageBar {
+    width: 100%;
+    height: 8px;
+    flex-shrink: 0;
+    /* Subtle track so the bar is visible against any theme */
+    background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor, rgba(128, 128, 128, 0.15)) 60%, transparent);
+    position: relative;
+    cursor: default;
+}
+
+#contextUsageBarFill {
+    position: absolute;
+    inset: 0;
+    width: 0;
+    background-color: var(--info-color, #7fb3e8);
+    transition: width 0.4s ease, background-color 0.4s ease;
+}
+
+#contextUsageBarFill.context-bar-fill--warn {
+    background-color: var(--warning-color, #e8a97f);
+}
+
+#contextUsageBarFill.context-bar-fill--critical {
+    background-color: var(--error-color, #e87f7f);
+}
+
+/* Fixed-TopBar compatibility (e.g. MoonlitEchoes theme)
+ *
+ * MoonlitEchoes takes #extensionTopBar out of the sheld flex flow (position:fixed)
+ * and compensates with padding-top: topBarBlockSize on #sheld. That padding already
+ * accounts for most of the TopInfoBar's height, leaving our bar just 5px short of
+ * clearing the floating TopInfoBar's bottom edge (the 5px gap MoonlitEchoes puts
+ * between the native top bar and its floating TopInfoBar). The same 5px offset
+ * applies on narrow viewports because MoonlitEchoes reduces both the TopInfoBar top
+ * and the sheld padding by 5px symmetrically. */
+body.ctx-bar-fixed-topbar #contextUsageBar {
+    margin-top: 5px;
+}
