@@ -1,15 +1,14 @@
-import {
-    eventSource,
-    event_types,
-    getMaxPromptTokens,
-} from '../../../../script.js';
-import { getTokenCountAsync } from '../../../tokenizers.js';
+// getMaxPromptTokens has no SillyTavern.getContext() equivalent
+import { getMaxPromptTokens } from '../../../../script.js';
+
+// No extension_settings — this extension has nothing to configure, only per-chat metadata.
+const METADATA_KEY = 'extension-context-usage-bar';
+const EXT_PATH = 'third-party/sillytavern-context-bar';
 
 const BAR_ID = 'contextUsageBar';
 const FILL_ID = 'contextUsageBarFill';
 const WARN_THRESHOLD = 0.6;
 const CRITICAL_THRESHOLD = 0.9;
-const METADATA_KEY = 'extension-context-usage-bar';
 
 // Set to true when the main Generate() fires, cleared after the first
 // GENERATE_AFTER_COMBINE_PROMPTS we process, so we ignore internal
@@ -24,19 +23,13 @@ function patchSheldIfNeeded() {
     }
 }
 
-function createBar() {
-    const sheld = document.getElementById('sheld');
+async function createBar() {
     const chat = document.getElementById('chat');
-    if (!sheld || !chat) return;
+    if (!chat || document.getElementById(BAR_ID)) return;
 
-    const bar = document.createElement('div');
-    bar.id = BAR_ID;
-
-    const fill = document.createElement('div');
-    fill.id = FILL_ID;
-    bar.appendChild(fill);
-
-    chat.before(bar);
+    const { renderExtensionTemplateAsync } = SillyTavern.getContext();
+    const html = await renderExtensionTemplateAsync(EXT_PATH, 'bar');
+    chat.insertAdjacentHTML('beforebegin', html);
 }
 
 function updateBar(tokens, max) {
@@ -44,6 +37,7 @@ function updateBar(tokens, max) {
     const fill = document.getElementById(FILL_ID);
     if (!bar || !fill) return;
 
+    const { t } = SillyTavern.getContext();
     const pct = max > 0 ? Math.min(tokens / max, 1) : 0;
 
     fill.style.width = `${(pct * 100).toFixed(2)}%`;
@@ -55,7 +49,7 @@ function updateBar(tokens, max) {
         fill.classList.add('context-bar-fill--warn');
     }
 
-    bar.title = max > 0 ? `${tokens.toLocaleString()} / ${max.toLocaleString()} tokens` : '';
+    bar.title = max > 0 ? t`${tokens.toLocaleString()} / ${max.toLocaleString()} tokens` : '';
 }
 
 async function onCombinedPrompt({ prompt, dryRun }) {
@@ -72,6 +66,7 @@ async function onCombinedPrompt({ prompt, dryRun }) {
     const max = getMaxPromptTokens();
     if (!max) return;
 
+    const { getTokenCountAsync } = SillyTavern.getContext();
     const tokens = await getTokenCountAsync(prompt);
     updateBar(tokens, max);
     persistBarState(tokens, max);
@@ -94,6 +89,7 @@ async function onChatCompletionPrompt({ chat }) {
 
     if (!text) return;
 
+    const { getTokenCountAsync } = SillyTavern.getContext();
     const tokens = await getTokenCountAsync(text);
     updateBar(tokens, max);
     persistBarState(tokens, max);
@@ -123,12 +119,14 @@ function onChatChanged() {
 function syncFixedTopBarCompat() {
     const topBar = document.getElementById('extensionTopBar');
     const isFixed = topBar ? getComputedStyle(topBar).position === 'fixed' : false;
-    document.body.classList.toggle('ctx-bar-fixed-topbar', isFixed);
+    document.body.classList.toggle('context-bar-fixed-topbar', isFixed);
 }
 
-(function init() {
+export async function init() {
     patchSheldIfNeeded();
-    createBar();
+    await createBar();
+
+    const { eventSource, event_types } = SillyTavern.getContext();
 
     // GENERATION_STARTED fires for every user-visible generation, including
     // dryRun context estimation passes. The third argument is the dryRun flag.
@@ -150,4 +148,8 @@ function syncFixedTopBarCompat() {
     // MoonlitEchoes injects and removes its CSS when the user toggles the theme.
     new MutationObserver(syncFixedTopBarCompat)
         .observe(document.head, { childList: true });
-})();
+}
+
+jQuery(async () => {
+    await init();
+});

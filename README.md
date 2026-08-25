@@ -31,3 +31,8 @@ Use this URL with the extension installer: `https://github.com/Laplace-Lapis/sil
 ## License
 
 AGPLv3
+
+## Changelog
+
+### 1.1.0
+- Internal cleanup pass to unify all my extensions' code style.

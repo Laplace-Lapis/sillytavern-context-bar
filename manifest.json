@@ -1,10 +1,12 @@
 {
     "display_name": "Context Usage Bar",
+    "description": "Shows a thin, theme-colored bar over the chat that tracks current input context usage.",
     "author": "Laplace-Lapis",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "js": "index.js",
     "css": "styles.css",
-    "loading_order": 200,
+    "requires": [],
+    "optional": [],
     "homePage": "https://github.com/Laplace-Lapis/sillytavern-context-bar",
     "auto_update": true
 }

@@ -43,6 +43,6 @@ body #sheld.flexPatch #chat {
  * between the native top bar and its floating TopInfoBar). The same 5px offset
  * applies on narrow viewports because MoonlitEchoes reduces both the TopInfoBar top
  * and the sheld padding by 5px symmetrically. */
-body.ctx-bar-fixed-topbar #contextUsageBar {
+body.context-bar-fixed-topbar #contextUsageBar {
     margin-top: 5px;
 }
